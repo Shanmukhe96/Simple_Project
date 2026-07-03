@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cities - Simple Project</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #ec4899;
+            --dark-bg: #0f172a;
+            --light-bg: #f8fafc;
+            --text-dark: #1e293b;
+            --text-light: #94a3b8;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        nav .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--primary-color);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            padding: 4rem 2rem 2rem;
+            color: white;
+        }
+
+        .page-header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .page-header p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            text-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 3rem;
+        }
+
+        /* Cities Grid */
+        .cities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* City Card */
+        .city-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .city-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .city-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .city-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .city-card:hover .city-image::before {
+            opacity: 1;
+        }
+
+        .city-content {
+            padding: 2rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .city-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .city-country {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .city-description {
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+            line-height: 1.8;
+        }
+
+        .city-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--light-bg);
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+
+        .city-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            align-self: flex-start;
+        }
+
+        .city-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        /* Featured Banner */
+        .featured-banner {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            margin-bottom: 4rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .featured-banner h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        .featured-banner p {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+
+        .featured-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .featured-stat {
+            padding: 1rem;
+        }
+
+        .featured-stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        .featured-stat-label {
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-bg);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        footer p {
+            margin-bottom: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .social-links a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--accent-color);
+            transform: scale(1.2);
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .city-card {
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .cities-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .featured-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            nav ul {
+                gap: 1rem;
+            }
+
+            .filter-section {
+                gap: 0.5rem;
+            }
+
+            .filter-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <a href="index.html" class="logo">✨ Simple Project</a>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="city.html">Cities</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <h1>Explore Our Cities</h1>
+        <p>Discover amazing destinations around the world</p>
+    </section>
+
+    <!-- Main Content -->
+    <section class="main-content">
+        <!-- Featured Banner -->
+        <div class="featured-banner">
+            <h2>🌍 City Network</h2>
+            <p>We operate across multiple continents, serving communities in over 50 cities worldwide. Each city brings its own unique culture, innovation, and opportunity.</p>
+            <div class="featured-stats">
+                <div class="featured-stat">
+                    <div class="featured-stat-number">50+</div>
+                    <div class="featured-stat-label">Cities</div>
+                </div>
+                <div class="featured-stat">
+                    <div class="featured-stat-number">35+</div>
+                    <div class="featured-stat-label">Countries</div>
+                </div>
+                <div class="featured-stat">
+                    <div class="featured-stat-number">100K+</div>
+                    <div class="featured-stat-label">Members</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <button class="filter-btn active">All Cities</button>
+            <button class="filter-btn">North America</button>
+            <button class="filter-btn">Europe</button>
+            <button class="filter-btn">Asia</button>
+            <button class="filter-btn">Australia</button>
+        </div>
+
+        <!-- Cities Grid -->
+        <div class="cities-grid">
+            <!-- City Card 1 -->
+            <div class="city-card">
+                <div class="city-image">🗽</div>
+                <div class="city-content">
+                    <h3 class="city-name">New York</h3>
+                    <p class="city-country">United States</p>
+                    <p class="city-description">The city that never sleeps. Experience world-class dining, Broadway shows, and iconic landmarks in the heart of Manhattan.</p>
+                    <div class="city-stats">
+                        <div class="stat">
+                            <div class="stat-value">8.3M</div>
+                            <div class="stat-label">Population</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">EST 1624</div>
+                            <div class="stat-label">Founded</div>
+                        </div>
+                    </div>
+                    <button class="city-btn">Learn More →</button>
+                </div>
+            </div>
+
+            <!-- City Card 2 -->
+            <div class="city-card">
+                <div class="city-image">🗼</div>
+                <div class="city-content">
+                    <h3 class="city-name">Paris</h3>
+                    <p class="city-country">France</p>
+                    <p class="city-description">The City of Light. Stroll through romantic streets, visit world-renowned museums, and taste exquisite French cuisine.</p>
+                    <div class="city-stats">
+                        <div class="stat">
+                            <div class="stat-value">2.2M</div>
+                            <div class="stat-label">Population</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">EST 250 BC</div>
+                            <div class="stat-label">Founded</div>
+                        </div>
+                    </div>
+                    <button class="city-btn">Learn More →</button>
+                </div>
+            </div>
+
+            <!-- City Card 3 -->
+            <div class="city-card">
+                <div class="city-image">🏯</div>
+                <div class="city-content">
+                    <h3 class="city-name">Tokyo</h3>
+                    <p class="city-country">Japan</p>
+                    <p class="city-description">A blend of ancient tradition and cutting-edge technology. From serene temples to bustling tech districts and amazing street food.</p>
+                    <div class="city-stats">
+                        <div class="stat">
+                            <div class="stat-value">13.9M</div>
+                            <div class="stat-label">Population</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">EST 1457</div>
+                            <div class="stat-label">Founded</div>
+                        </div>
+                    </div>
+                    <button class="city-btn">Learn More →</button>
+                </div>
+            </div>
+
+            <!-- City Card 4 -->
+            <div class="city-card">
+                <div class="city-image">🦁</div>
+                <div class="city-content">
+                    <h3 class="city-name">London</h3>
+                    <p class="city-country">United Kingdom</p>
+                    <p class="city-description">A historic capital with royal heritage. Explore museums, catch theatre shows, and enjoy afternoon tea in this iconic metropolis.</p>
+                    <div class="city-stats">
+                        <div class="stat">
+                            <div class="stat-value">9M</div>
+                            <div class="stat-label">Population</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">EST 47 AD</div>
+                            <div class="stat-label">Founded</div>
+                        </div>
+                    </div>
+                    <button class="city-btn">Learn More →</button>
+                </div>
+            </div>
+
+            <!-- City Card 5 -->
+            <div class="city-card">
+                <div class="city-image">🌉</div>
+                <div class="city-content">
+                    <h3 class="city-name">San Francisco</h3>
+                    <p class="city-country">United States</p>
+                    <p class="city-description">Tech hub and cultural center. Beautiful bay views, innovative spirit, and world-class dining scene await you.</p>
+                    <div class="city-stats">
+                        <div class="stat">
+                            <div class="stat-value">873K</div>
+                            <div class="stat-label">Population</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">EST 1776</div>
+                            <div class="stat-label">Founded</div>
+                        </div>
+                    </div>
+                    <button class="city-btn">Learn More →</button>
+                </div>
+            </div>
+
+            <!-- City Card 6 -->
+            <div class="city-card">
+                <div class="city-image">🏖️</div>
+                <div class="city-content">
+                    <h3 class="city-name">Sydney</h3>
+                    <p class="city-country">Australia</p>
+                    <p class="city-description">Sun, beaches, and vibrant culture. Visit the iconic Opera House and enjoy stunning harbor views and world-class beaches.</p>
+                    <div class="city-stats">
+                        <div class="stat">
+                            <div class="stat-value">5.3M</div>
+                            <div class="stat-label">Population</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">EST 1788</div>
+                            <div class="stat-label">Founded</div>
+                        </div>
+                    </div>
+                    <button class="city-btn">Learn More →</button>
+                </div>
+            </div>
+
+            <!-- City Card 7 -->
+            <div class="city-card">
+                <div class="city-image">🌆</div>
+                <div class="city-content">
+                    <h3 class="city-name">Dubai</h3>
+                    <p class="city-country">United Arab Emirates</p>
+                    <p class="city-description">Modern luxury and desert charm. Explore skyscrapers, shopping malls, beautiful beaches, and desert adventures.</p>
+                    <div class="city-stats">
+                        <div class="stat">
+                            <div class="stat-value">3.4M</div>
+                            <div class="stat-label">Population</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">EST 1833</div>
+                            <div class="stat-label">Founded</div>
+                        </div>
+                    </div>
+                    <button class="city-btn">Learn More →</button>
+                </div>
+            </div>
+
+            <!-- City Card 8 -->
+            <div class="city-card">
+                <div class="city-image">🗺️</div>
+                <div class="city-content">
+                    <h3 class="city-name">Berlin</h3>
+                    <p class="city-country">Germany</p>
+                    <p class="city-description">Rich history and vibrant culture. Explore galleries, enjoy nightlife, visit historical sites, and experience contemporary art.</p>
+                    <div class="city-stats">
+                        <div class="stat">
+                            <div class="stat-value">3.6M</div>
+                            <div class="stat-label">Population</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">EST 1237</div>
+                            <div class="stat-label">Founded</div>
+                        </div>
+                    </div>
+                    <button class="city-btn">Learn More →</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Simple Project. All rights reserved.</p>
+            <p>Crafted with ❤️ for amazing experiences</p>
+            <div class="social-links">
+                <a href="#" title="Twitter">𝕏</a>
+                <a href="#" title="GitHub">⚡</a>
+                <a href="#" title="LinkedIn">💼</a>
+                <a href="#" title="Email">📧</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Filter buttons
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Animate cards on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.city-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
